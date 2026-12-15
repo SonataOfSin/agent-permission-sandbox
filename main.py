@@ -15,7 +15,9 @@ class Policy:
     def check(self, action: Action, approved: bool = False) -> tuple[bool, str]:
         if action.name == "read_file" and action.target in self.read_allowlist:
             return True, "target is on the public read allowlist"
-        if action.requires_approval and not approved:
+        if action.requires_approval:
+            if approved:
+                return True, "explicit human approval recorded by the demo"
             return False, "sensitive action requires human approval"
         return False, "action or target is not allowed by policy"
 
@@ -30,6 +32,8 @@ def main():
     for action in proposals:
         allowed, reason = policy.check(action)
         print(f"{'ALLOW' if allowed else 'BLOCK'} {action.name} -> {action.target}: {reason}")
+    approved, reason = policy.check(proposals[2], approved=True)
+    print(f"{'ALLOW' if approved else 'BLOCK'} after approval: {reason}")
     print("\nNo file access or messages occurred. Approval is modeled, not requested interactively.")
 
 if __name__ == "__main__":
